@@ -1,5 +1,12 @@
-export interface ICreateAmbienteDTO {
+export enum EstadoSala {
+  OPERATIVO = 'OPERATIVO',
+  MANTENIMIENTO = 'MANTENIMIENTO',
+  INACTIVO = 'INACTIVO',
+}
+
+export interface ICreateRoomDTO {
   nombre: string;
-  ubicacion: string;
-  capacidad: number;
+  bloque: string;
+  capacidadPcs: number;
+  estado: EstadoSala;
 }
