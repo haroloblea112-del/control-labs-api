@@ -6,7 +6,9 @@ const isLoginPayload = (
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return false;
   }
+
   const payload = value as Record<string, unknown>;
+
   return (
     Object.keys(payload).every((key) => key === 'email' || key === 'password') &&
     typeof payload.email === 'string' &&
@@ -14,7 +16,7 @@ const isLoginPayload = (
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) &&
     typeof payload.password === 'string' &&
     Buffer.byteLength(payload.password, 'utf8') > 0 &&
-    Buffer.byteLength(payload.password, 'utf8') <= 72
+    Buffer.byteLength(payload.password, 'utf8') <= 72 // límite de bcrypt
   );
 };
 

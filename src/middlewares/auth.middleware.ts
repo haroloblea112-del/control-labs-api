@@ -1,11 +1,9 @@
 import { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
+import { JsonWebTokenError, NotBeforeError, TokenExpiredError } from 'jsonwebtoken';
 import { verifyAccessToken } from '../auth/jwt';
 import { UserRole } from '../auth/roles';
 
-const { JsonWebTokenError, NotBeforeError, TokenExpiredError } = jwt;
-
-
+// Autenticación: ¿quién llama?
 export const authenticate = (
   req: Request,
   res: Response,
@@ -13,6 +11,7 @@ export const authenticate = (
 ): void => {
   const authorization = req.header('authorization');
   const bearerToken = /^Bearer\s+([^\s]+)$/i.exec(authorization ?? '');
+
   if (!bearerToken) {
     res.status(401).json({ success: false, error: 'Se requiere un token Bearer válido.' });
     return;
@@ -39,6 +38,7 @@ export const authenticate = (
   }
 };
 
+// Autorización (RBAC): ¿puede hacer esta acción?
 export const authorize = (...allowedRoles: UserRole[]) => (
   req: Request,
   res: Response,

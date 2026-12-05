@@ -33,6 +33,7 @@ export const verifyAccessToken = (token: string): AuthenticatedUser | null => {
     audience: AUDIENCE,
     issuer: ISSUER
   });
+
   if (
     typeof payload === 'string' ||
     typeof payload.sub !== 'string' ||

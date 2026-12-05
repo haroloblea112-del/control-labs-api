@@ -1,5 +1,11 @@
+export enum Rol {
+  ADMIN = 'ADMIN',
+  INSTRUCTOR = 'INSTRUCTOR',
+  GUARDA = 'GUARDA',
+}
+
 export interface ICreateUserDTO {
-  name: string;
   email: string;
-  role: string;
+  nombre: string;
+  rol: Rol;
 }
