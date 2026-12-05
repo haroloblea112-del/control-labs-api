@@ -1,11 +1,15 @@
 import { Router } from 'express';
-import { getAmbientes, createAmbiente, patchAmbiente } from '../controllers/ambiente.controller';
-import { validateAmbientePayload } from '../middlewares/validateAmbiente.middleware';
+import { AmbienteController } from '../controllers/ambiente.controller';
+import { validateRoomPayload } from '../middlewares/validateAmbiente.middleware';
+import { authenticate, authorize } from '../middlewares/auth.middleware';
 
 const router = Router();
 
-router.get('/', getAmbientes);
-router.post('/', validateAmbientePayload, createAmbiente); // Middleware agregado aquí
-router.patch('/:id', patchAmbiente);
+router.use(authenticate);
+
+router.post('/', authorize('ADMIN'), validateRoomPayload, AmbienteController.createAmbiente);
+router.get('/search', authorize('ADMIN', 'GUARDA', 'INSTRUCTOR'), AmbienteController.getAmbientesByFilter);
+router.get('/:id', authorize('ADMIN', 'GUARDA', 'INSTRUCTOR'), AmbienteController.getAmbienteById);
+router.patch('/:id/status', authorize('ADMIN'), AmbienteController.changeRoomStatus);
 
 export default router;

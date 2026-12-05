@@ -1,58 +1,64 @@
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { loanService } from '../container';
-import { ICreateLoanDTO } from '../dtos/loan.dto';
+import { DomainError } from '../errors/domain.error';
+import { ICreateLoanRequestDTO } from '../dtos/loan.dto';
+
+// Alcance según el rol: guarda -> los que creó; instructor -> los asignados; admin -> todos
+const scopeFor = (req: Request) =>
+  req.user?.rol === 'INSTRUCTOR'
+    ? { instructorId: req.user.id }
+    : req.user?.rol === 'GUARDA'
+      ? { guardaId: req.user.id }
+      : {};
 
 export class LoanController {
   public static createLoan = async (
-    req: Request<Record<string, string>, unknown, ICreateLoanDTO>,
-    res: Response,
-    next: NextFunction
+    req: Request<Record<string, string>, unknown, ICreateLoanRequestDTO>,
+    res: Response
   ): Promise<void> => {
-    try {
-      const loan = await loanService.createLoan(req.body);
-      res.status(201).json({ success: true, data: loan });
-    } catch (error) {
-      next(error);
+    if (!req.user) {
+      throw new DomainError('UNAUTHORIZED', 'Debes iniciar sesión para continuar.');
     }
+    // El guarda autenticado es el creador; el instructor destinatario viene del cuerpo
+    const loan = await loanService.createLoan({
+      ...req.body,
+      guardaId: req.user.id
+    });
+    res.status(201).json({ success: true, data: loan });
   };
 
   public static getLoansByFilter = async (
-    req: Request<Record<string, string>, unknown, unknown, { roomId?: string }>,
-    res: Response,
-    next: NextFunction
+    req: Request,
+    res: Response
   ): Promise<void> => {
-    try {
-      const { roomId } = req.query;
-      const loans = await loanService.getLoans({ roomId });
-      res.status(200).json({ success: true, data: loans });
-    } catch (error) {
-      next(error);
+    const { roomId } = req.query;
+    if (roomId !== undefined && typeof roomId !== 'string') {
+      throw new DomainError(
+        'VALIDATION_ERROR',
+        'El filtro roomId debe ser un texto.'
+      );
     }
+
+    const loans = await loanService.getLoans({ roomId, ...scopeFor(req) });
+    res.status(200).json({ success: true, data: loans });
   };
 
   public static getLoanById = async (
     req: Request<{ id: string }>,
-    res: Response,
-    next: NextFunction
+    res: Response
   ): Promise<void> => {
-    try {
-      const loan = await loanService.getLoanDetail(req.params.id);
-      res.status(200).json({ success: true, data: loan });
-    } catch (error) {
-      next(error);
-    }
+    const loan = await loanService.getLoanDetail(req.params.id, scopeFor(req));
+    res.status(200).json({ success: true, data: loan });
   };
 
   public static acceptLoanInventory = async (
     req: Request<{ id: string }>,
-    res: Response,
-    next: NextFunction
+    res: Response
   ): Promise<void> => {
-    try {
-      const loan = await loanService.acceptLoan(req.params.id);
-      res.status(200).json({ success: true, data: loan });
-    } catch (error) {
-      next(error);
+    if (!req.user) {
+      throw new DomainError('UNAUTHORIZED', 'Debes iniciar sesión para continuar.');
     }
+    const loan = await loanService.acceptLoan(req.params.id, req.user.id);
+    res.status(200).json({ success: true, data: loan });
   };
 }
