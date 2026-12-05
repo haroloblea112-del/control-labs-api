@@ -4,6 +4,9 @@ import { AuthUser, UserRepository } from './user.repository';
 
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly database: PrismaClient) {}
+  findAuthByEmail(arg0: string): unknown {
+    throw new Error('Method not implemented.');
+  }
 
   public async findByEmail(email: string): Promise<AuthUser | null> {
     const user = await this.database.user.findUnique({ where: { email } });

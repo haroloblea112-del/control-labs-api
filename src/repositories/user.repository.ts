@@ -10,5 +10,6 @@ export interface AuthUser {
 }
 
 export interface UserRepository {
+  findAuthByEmail(arg0: string): unknown;
   findByEmail(email: string): Promise<AuthUser | null>;
 }

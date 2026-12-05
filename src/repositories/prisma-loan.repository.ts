@@ -1,4 +1,5 @@
 import { Loan as PrismaLoan, Prisma, PrismaClient } from '@prisma/client';
+import { prisma } from './prisma';
 import { ICreateLoanDTO } from '../dtos/loan.dto';
 import { DomainError } from '../errors/domain.error';
 import {
@@ -16,7 +17,19 @@ const toLoanStatus = (value: string): LoanStatus => {
 };
 
 export class PrismaLoanRepository implements LoanRepository {
-  constructor(private readonly database: PrismaClient) {}
+  private readonly database: PrismaClient;
+
+  constructor(database?: PrismaClient) {
+    this.database = database ?? prisma;
+  }
+
+  public async isActiveInstructor(instructorId: string): Promise<boolean> {
+    const instructor = await this.database.user.findUnique({
+      where: { id: instructorId },
+      select: { rol: true, activo: true }
+    });
+    return Boolean(instructor && instructor.rol === 'INSTRUCTOR' && instructor.activo);
+  }
 
   public async create(input: ICreateLoanDTO): Promise<Loan> {
     try {
