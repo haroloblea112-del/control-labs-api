@@ -1,7 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
-import { JsonWebTokenError, NotBeforeError, TokenExpiredError } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { verifyAccessToken } from '../auth/jwt';
 import { UserRole } from '../auth/roles';
+
+const { JsonWebTokenError, NotBeforeError, TokenExpiredError } = jwt;
+
 
 export const authenticate = (
   req: Request,
